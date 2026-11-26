@@ -13,6 +13,17 @@ Why HMAC rather than bcrypt: a six-digit code has only a million values, so any 
 trying them all; the secret key (the `CODE_HASH_KEY` setting) is what makes the stored hash useless to someone who
 reads the database. It is also fast and needs no extra library. Keep the real key out of the code and out of git.
 
+## Running it
+
+All you need is Docker. From this folder:
+
+    docker compose build
+    docker compose up -d
+
+The wall then answers on port 8080, for example `http://localhost:8080/towers/A/doors`, and
+`http://localhost:8080/healthz` says `{"status":"ok"}` once the database is reachable. The API docs are at
+`http://localhost:8080/docs`.
+
 <!-- learntube:start -->
 ---
 
@@ -28,7 +39,7 @@ reads the database. It is also fast and needs no extra library. Keep the real ke
 - [x] Ticket 6 · A notebook nobody can rewrite
 - [x] Ticket 7 · One file becomes an app
 - [x] Ticket 8 · The rule table, and then the rule changes
-- [ ] Ticket 9 · It runs on a machine that isn't yours
+- [x] Ticket 9 · It runs on a machine that isn't yours
 - [ ] Ticket 10 · It survives being switched off
 
 Built by LEENA ROSE MARY S on [LearnTube Guided Projects](https://guidedprojects.learntube.ai).

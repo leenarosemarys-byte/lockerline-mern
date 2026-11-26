@@ -1,11 +1,12 @@
 'use strict';
+
 const mongoose = require('mongoose');
 
-/** 
+/**
  * Opens Mongoose's default connection on the database the URI names, then waits until every model's unique indexes
  * exist, so no write (the seed of a second start included) can slip in before them.
  */
-  async function connect(uri) {
+async function connect(uri) {
   await mongoose.connect(uri);
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
 }
@@ -31,4 +32,9 @@ async function inTransaction(work) {
   }
 }
 
-module.exports = { connect, disconnect, inTransaction };
+/** Asks MongoDB whether it is there; rejects when it is not. */
+async function ping() {
+  await mongoose.connection.db.admin().ping();
+}
+
+module.exports = { connect, disconnect, inTransaction, ping };

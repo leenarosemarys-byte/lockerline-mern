@@ -1,9 +1,9 @@
-
 'use strict';
 
 const { NoSuchCode, CodeExpired, CodeUsed } = require('../errors');
 const { wholeSecond, iso } = require('../time');
 const { hashCode } = require('../parcels/codes');
+const log = require('../log');
 
 const TOWER = 'A';
 
@@ -13,7 +13,7 @@ function makePickupService({ parcels, doors, events, settings, clock, inTransact
    * writing the event are one transaction, so the wall never shows a free door with a parcel still on it.
    */
   async function pickup(code) {
-    return inTransaction(async (session) => {
+    const opened = await inTransaction(async (session) => {
       const codeHash = hashCode(code, settings.codeHashKey);
       const matches = await parcels.withCodes(TOWER, codeHash, session);
 
@@ -64,6 +64,9 @@ function makePickupService({ parcels, doors, events, settings, clock, inTransact
         dwellSeconds,
       };
     });
+
+    log.event('opened', opened.parcelId);
+    return opened;
   }
 
   return { pickup };

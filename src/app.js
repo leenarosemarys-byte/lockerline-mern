@@ -2,6 +2,7 @@
 
 const express = require('express');
 const db = require('./db');
+const log = require('./log');
 const { loadSettings } = require('./settings');
 const { makeClock } = require('./clock');
 
@@ -49,7 +50,7 @@ function createApp(overrides = {}) {
   });
 
   const parcelService = makeParcelService({
-    parcels: parcelRepository,
+    repository: parcelRepository,
     events,
   });
 
@@ -62,6 +63,7 @@ function createApp(overrides = {}) {
     inTransaction,
   });
 
+  app.use(log.requests);
   app.use(express.json());
 
   app.get('/openapi.json', (req, res) => {

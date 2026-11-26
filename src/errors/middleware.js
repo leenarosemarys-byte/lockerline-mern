@@ -2,6 +2,7 @@
 
 const crypto = require('node:crypto');
 const { problem } = require('./index');
+const log = require('../log');
 
 function pathMatches(pattern, actualPath) {
   const escapedPattern = pattern
@@ -72,7 +73,7 @@ function errorHandler(err, req, res, next) {
   // Handle unexpected errors.
   const requestId = crypto.randomUUID();
 
-  console.log(`Internal error requestId=${requestId}`, err);
+ log.line(`request ${requestId} failed: ${req.method} ${req.path}: ${err.stack || err}`);
 
   return problem(req, res, {
     status: 500,

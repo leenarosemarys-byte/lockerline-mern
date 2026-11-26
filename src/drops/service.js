@@ -3,12 +3,13 @@
 const { NoSuchFlat, NoDoorFree } = require('../errors');
 const { wholeSecond, iso } = require('../time');
 const { newCode, hashCode } = require('../parcels/codes');
+const log = require('../log');
 
 const TOWER = 'A';
 
 function makeDropService({ doors, parcels, events, settings, clock, inTransaction }) {
   async function drop({ sizeClass, flat }) {
-    return inTransaction(async (session) => {
+    const made = await inTransaction(async (session) => {
       const resident = await doors.residentExists(TOWER, flat, session);
 
       if (!resident) {
@@ -85,6 +86,10 @@ function makeDropService({ doors, parcels, events, settings, clock, inTransactio
         codeExpiresAt: iso(codeExpiresAt),
       };
     });
+
+    log.event('dropped', made.parcelId);
+    log.event('code_issued', made.parcelId);
+    return made;
   }
 
   return { drop };

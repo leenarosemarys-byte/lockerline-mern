@@ -11,8 +11,12 @@ const pickupBody = z.object({
 function makePickupRouter(service) {
   const router = express.Router();
 
-  router.post('/pickups', async (req, res) => {
-    res.json(await service.pickup(parse(pickupBody, req.body).code));
+  router.post('/pickups', async (req, res, next) => {
+    try {
+      res.json(await service.pickup(parse(pickupBody, req.body).code));
+    } catch (err) {
+      next(err);
+    }
   });
 
   return router;

@@ -1,22 +1,43 @@
-
 'use strict';
 
-const doors = require('./doors/docs');
-const drops = require('./drops/docs');
-const pickups = require('./pickups/docs');
-const parcels = require('./parcels/docs');
+const { paths: doors } = require('./doors/docs');
+const { paths: drops } = require('./drops/docs');
+const { paths: pickups } = require('./pickups/docs');
+const { paths: parcels } = require('./parcels/docs');
+const { ok } = require('./docs');
 
-/** The OpenAPI 3 document, put together from each feature's own description. */
+const settings = {
+  '/settings': {
+    get: {
+      tags: ['settings'],
+      summary: 'The live settings, read-only',
+      responses: { 200: ok('Current settings', { freeWindowHours: 48, sizes: ['S', 'M', 'L'] }) },
+    },
+  },
+};
+
+/** The OpenAPI 3 document served by /openapi.json and /docs. */
 const document = {
   openapi: '3.0.3',
-  info: { title: 'LockerLine', version: '1.0.0', description: 'The parcel room of one apartment tower.' },
+  info: {
+    title: 'LockerLine API',
+    version: '1.0.0',
+    description: 'A parcel locker API.',
+  },
   tags: [
-    { name: 'doors', description: 'The wall of 48 doors' },
-    { name: 'drops', description: 'A courier leaves a parcel' },
-    { name: 'pickups', description: 'A resident collects with a code' },
-    { name: 'parcels', description: 'One parcel and its history' },
+    { name: 'doors', description: 'The locker wall' },
+    { name: 'drops', description: 'Courier parcel drops' },
+    { name: 'pickups', description: 'Resident parcel pickups' },
+    { name: 'parcels', description: 'Parcel records and events' },
+    { name: 'settings', description: 'What the app was started with' },
   ],
-  paths: { ...doors.paths, ...drops.paths, ...pickups.paths, ...parcels.paths },
+  paths: {
+    ...doors,
+    ...drops,
+    ...pickups,
+    ...parcels,
+    ...settings,
+  },
 };
 
 module.exports = { document };
